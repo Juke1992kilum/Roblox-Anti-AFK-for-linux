@@ -1,41 +1,49 @@
 # Anti AFK Macro
 
-A lightweight desktop utility for **Linux X11** that periodically performs a mouse click on another workspace while restoring your cursor position, helping prevent idle detection without interrupting your current workspace.
+A lightweight desktop utility for **Linux X11** that periodically performs a double-click on another workspace while restoring your original workspace and cursor position.
+
+The macro also temporarily disables physical mouse input during execution. This prevents accidental mouse movement from interfering with the automated clicks.
 
 ![Application Screenshot](screenshot.png)
 
 > **⚠️ This project is designed specifically for Linux running an X11 session.**
 >
-> It **does not support Windows, macOS, or Wayland**.
+> It does **not support Windows, macOS, or Wayland**.
 
 ## Features
 
-* Periodic automatic mouse clicks
-* Adjustable click interval
-* Capture a custom click position
-* Automatically switches to the target workspace
-* Restores your original workspace
-* Restores your mouse cursor position
-* Simple PyQt6 interface
+- Periodic automatic double-clicks
+- Adjustable click interval
+- Capture a custom click position
+- Automatically switches to the target workspace
+- Restores your original workspace
+- Restores your mouse cursor position
+- Temporarily disables physical mouse input during execution
+- Configurable XInput device ID
+- Clicks the center of the screen if no custom position is set
+- Simple PyQt6 interface
 
 ## Requirements
 
 ### Operating System
 
-* Linux
-* **X11 desktop session**
+- Linux
+- **X11 desktop session**
 
-This application uses **xdotool** to control the desktop, mouse, and virtual workspaces.
+This application uses:
+
+- `xdotool` to control the mouse and workspaces.
+- `xinput` to temporarily disable and enable physical mouse input.
 
 It will **not work** on:
 
-* ❌ Windows
-* ❌ macOS
-* ❌ Wayland sessions
+- ❌ Windows
+- ❌ macOS
+- ❌ Wayland sessions
 
-## Python Requirements
+### Python Requirements
 
-* Python 3.10 or newer (recommended)
+- Python 3.10 or newer (recommended)
 
 Install the Python dependencies:
 
@@ -43,7 +51,7 @@ Install the Python dependencies:
 pip install -r requirements.txt
 ```
 
-or
+Or install them directly:
 
 ```bash
 pip install PyQt6 pynput
@@ -56,26 +64,26 @@ PyQt6
 pynput
 ```
 
-## System Dependency
+## System Dependencies
 
-This application requires **xdotool**.
+The application requires **xdotool** and **xinput**.
 
 ### Ubuntu / Debian
 
 ```bash
-sudo apt install xdotool
+sudo apt install xdotool xinput
 ```
 
 ### Arch Linux
 
 ```bash
-sudo pacman -S xdotool
+sudo pacman -S xdotool xorg-xinput
 ```
 
 ### Fedora
 
 ```bash
-sudo dnf install xdotool
+sudo dnf install xdotool xinput
 ```
 
 ## Installation
@@ -100,7 +108,7 @@ Install the Python dependencies:
 pip install -r requirements.txt
 ```
 
-Install `xdotool` using your distribution's package manager.
+Install `xdotool` and `xinput` using your distribution's package manager.
 
 Run the application:
 
@@ -112,17 +120,53 @@ python main.py
 
 1. Launch the application.
 2. Set the click interval in seconds.
-3. Click **Set Click Position** and select the location to click.
-4. Press **Start** to begin the macro.
-5. Press **Stop** to stop the macro.
+3. Set the XInput device ID for your physical mouse.
+4. Click **Set Click Position** and select the location to click.
+5. Press **Start** to begin the macro.
+6. Press **Stop** to stop the macro.
 
-The application will periodically:
+### Finding Your Mouse Device ID
 
-* Switch to the configured workspace.
-* Perform the mouse click.
-* Return to your original workspace.
-* Restore your mouse cursor position.
+The macro uses `xinput` to disable physical mouse input during execution.
 
+To list available input devices, run:
+
+```bash
+xinput list --short
+```
+
+Find the mouse device that you want to disable.
+
+Enter its device ID in the application.
+
+**Important:** Device IDs can change after a reboot, reconnecting a device, or restarting the input system. Check the ID if the mouse lock stops working.
+
+## How It Works
+
+The application periodically:
+
+1. Saves your current mouse cursor position.
+2. Disables the configured physical mouse device.
+3. Switches to the target workspace.
+4. Moves the cursor to the configured click position.
+5. Performs two separate mouse clicks.
+6. Switches back to your original workspace.
+7. Restores your original cursor position.
+8. Re-enables physical mouse input.
+
+### Click Timing
+
+The current tested click timing is:
+
+| Action | Delay |
+|---|---:|
+| Move cursor before first click | 0.05 seconds |
+| Between first and second click | 0.01 seconds |
+| After second click | No additional delay |
+
+These values are configured in `main.py` inside `instant_click()`.
+
+The delays are kept short to reduce the time spent switching between workspaces.
 
 ## Project Structure
 
@@ -136,9 +180,13 @@ The application will periodically:
 
 ## Notes
 
-* This application relies on **xdotool**, which only functions in X11 sessions.
-* The default workspace numbers are currently configured in the source code and can be adjusted if your desktop environment uses different workspace indices.
-* The target click position can be left unset, in which case the macro clicks the center of the target workspace.
+- This application requires an **X11 session**.
+- Workspace numbers are configured in the source code.
+- The default workspace indices are `0` and `1`.
+- The target click position can be left unset. In that case, the macro clicks the center of the screen.
+- The physical mouse device ID must match the device used by your system.
+- Physical mouse input is restored after each macro execution.
+- Click timing can be adjusted in `main.py`.
 
 ## License
 
